@@ -362,6 +362,7 @@
 @media (max-width: 1024px) {
   .app {
     grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
   }
 
   .sidebar {
