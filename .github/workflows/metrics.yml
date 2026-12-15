@@ -35,8 +35,8 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          AVG=$(gh run list --limit 30 --json conclusion,createdAt,updatedAt \
-            | jq '[.[] | select(.conclusion=="success") | ((.updatedAt|fromdateiso8601) - (.createdAt|fromdateiso8601))] | add/length | floor')
+          AVG=$(gh run list --limit 30 --json conclusion,startedAt,updatedAt \
+            | jq '[.[] | select(.conclusion=="success") | ((.updatedAt|fromdateiso8601) - (.startedAt|fromdateiso8601))] | add/length | floor')
           echo "CI_AVG=$AVG" >> $GITHUB_ENV
 
       - name: Publish metrics report
