@@ -6,18 +6,7 @@ function createError(message, fields = {}) {
   return error;
 }
 
-async function post(path, body) {
-  let response;
-  try {
-    response = await fetch(API_URL + path, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    });
-  } catch {
-    throw createError('Не удалось подключиться к серверу. Проверьте, что бэкенд запущен.');
-  }
-
+async function parse(response) {
   let data = null;
   try {
     data = await response.json();
@@ -31,6 +20,10 @@ async function post(path, body) {
 
   if (data && typeof data.message === 'string') {
     throw createError(data.message);
+  }
+
+  if (response.status === 401 || response.status === 403) {
+    throw createError('Сессия истекла. Войдите снова.');
   }
 
   if (data && typeof data === 'object' && !('status' in data)) {
@@ -49,10 +42,40 @@ async function post(path, body) {
   throw createError('Не удалось выполнить запрос. Попробуйте ещё раз.');
 }
 
+async function request(path, options) {
+  let response;
+  try {
+    response = await fetch(API_URL + path, options);
+  } catch {
+    throw createError('Не удалось подключиться к серверу. Проверьте, что бэкенд запущен.');
+  }
+  return parse(response);
+}
+
 export function login(data) {
-  return post('/auth/login', data);
+  return request('/auth/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  });
 }
 
 export function register(data) {
-  return post('/auth/register', data);
+  return request('/auth/register', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  });
+}
+
+export function getOutgoing(token) {
+  return request('/documents/outgoing', {
+    headers: { Authorization: 'Bearer ' + token },
+  });
+}
+
+export function getIncoming(token) {
+  return request('/documents/incoming', {
+    headers: { Authorization: 'Bearer ' + token },
+  });
 }

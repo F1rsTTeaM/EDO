@@ -128,7 +128,6 @@
   margin-bottom: 26px;
 }
 
-/* Адаптив */
 @media (max-width: 1024px) {
   .auth {
     grid-template-columns: 1fr;
@@ -154,7 +153,6 @@
   }
 }
 
-/* Ошибки формы */
 .auth-error {
   margin-bottom: 16px;
   padding: 12px 14px;
@@ -187,7 +185,6 @@
   box-shadow: none;
 }
 
-/* Экран после входа — одна колонка */
 .auth--single {
   grid-template-columns: 1fr;
 }

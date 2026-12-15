@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import LoginPage from './pages/LoginPage';
+import ProfilePage from './pages/ProfilePage';
 import RegisterPage from './pages/RegisterPage';
 
 const STORAGE_KEY = 'edo_user';
@@ -28,33 +29,7 @@ export default function App() {
   }
 
   if (user) {
-    const roleText =
-      user.role === 'ROLE_RECIPIENT' ? 'Согласующий (проверяющий)' : 'Отправитель документов';
-
-    return (
-      <div className="auth auth--single">
-        <div className="auth__panel">
-          <div className="card">
-            <h2>Вы вошли в аккаунт</h2>
-            <p className="sub">Добро пожаловать, {user.username}!</p>
-
-            <div className="field">
-              <label>Роль</label>
-              <div className="input">{roleText}</div>
-            </div>
-
-            <div className="field">
-              <label>Ваш код пользователя</label>
-              <div className="input">{user.userCode}</div>
-            </div>
-
-            <button className="btn btn--ghost btn--block" type="button" onClick={handleLogout}>
-              Выйти
-            </button>
-          </div>
-        </div>
-      </div>
-    );
+    return <ProfilePage user={user} onLogout={handleLogout} />;
   }
 
   if (page === 'register') {
