@@ -4,6 +4,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -255,6 +257,61 @@ class DocumentControllerTest {
                         .content("{}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.action").exists());
+    }
+
+    @Test
+    void participantCanViewAndDownloadDocument() throws Exception {
+        String senderToken = register("sender", "sender@example.com", "SENDER");
+        String recipientToken = register("recipient", "recipient@example.com", "RECIPIENT");
+        Long id = createDocument(senderToken, "Doc", userCode("recipient"));
+
+        mockMvc.perform(get("/api/documents/{id}", id)
+                        .header("Authorization", "Bearer " + recipientToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.title").value("Doc"))
+                .andExpect(jsonPath("$.status").value("PENDING"));
+
+        mockMvc.perform(get("/api/documents/{id}/download", id)
+                        .header("Authorization", "Bearer " + senderToken))
+                .andExpect(status().isOk())
+                .andExpect(header().exists("Content-Disposition"))
+                .andExpect(content().string("hello"));
+    }
+
+    @Test
+    void strangerCannotViewDocument() throws Exception {
+        String senderToken = register("sender", "sender@example.com", "SENDER");
+        register("recipient", "recipient@example.com", "RECIPIENT");
+        String otherToken = register("other", "other@example.com", "SENDER");
+        Long id = createDocument(senderToken, "Doc", userCode("recipient"));
+
+        mockMvc.perform(get("/api/documents/{id}", id)
+                        .header("Authorization", "Bearer " + otherToken))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("Нет доступа к документу"));
+
+        mockMvc.perform(get("/api/documents/{id}/download", id)
+                        .header("Authorization", "Bearer " + otherToken))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void downloadWithoutFileReturns404() throws Exception {
+        String senderToken = register("sender", "sender@example.com", "SENDER");
+        register("recipient", "recipient@example.com", "RECIPIENT");
+
+        MvcResult result = mockMvc.perform(multipart("/api/documents")
+                        .param("title", "No file")
+                        .param("recipientCode", userCode("recipient").toString())
+                        .header("Authorization", "Bearer " + senderToken))
+                .andExpect(status().isOk())
+                .andReturn();
+        Number id = JsonPath.read(result.getResponse().getContentAsString(), "$.id");
+
+        mockMvc.perform(get("/api/documents/{id}/download", id.longValue())
+                        .header("Authorization", "Bearer " + senderToken))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("У документа нет файла"));
     }
 
     private String register(String username, String email, String role) throws Exception {

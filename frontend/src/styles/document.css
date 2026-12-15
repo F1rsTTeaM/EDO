@@ -1,0 +1,275 @@
+.doc-layout {
+  display: grid;
+  grid-template-columns: 1fr 368px;
+  gap: 22px;
+  align-items: start;
+}
+
+.viewer {
+  background: linear-gradient(180deg, rgba(11, 18, 32, 0.9), rgba(8, 13, 24, 0.9));
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 28px;
+}
+
+.viewer__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+
+.viewer__toolbar .hint {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.viewer__tools {
+  display: flex;
+  gap: 8px;
+}
+
+.tool {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--muted);
+  cursor: pointer;
+  transition: 0.16s;
+}
+
+.tool:hover {
+  color: #7dd3fc;
+  border-color: rgba(47, 123, 255, 0.45);
+  background: rgba(47, 123, 255, 0.1);
+}
+
+.doc-page {
+  background: #f5f8ff;
+  color: #0b1220;
+  border-radius: 14px;
+  padding: 52px 56px;
+  max-width: 760px;
+  margin: 0 auto;
+  box-shadow: 0 40px 80px -40px rgba(0, 0, 0, 0.95);
+}
+
+.doc-page__head {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  border-bottom: 2px solid #0b1220;
+  padding-bottom: 18px;
+  margin-bottom: 28px;
+}
+
+.doc-page__head .org {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.doc-page__head .num {
+  font-size: 12.5px;
+  color: #5a6b8c;
+  text-align: right;
+}
+
+.doc-page h3 {
+  font-size: 19px;
+  text-align: center;
+  margin: 0 0 26px;
+  color: #0b1220;
+}
+
+.doc-page p {
+  font-size: 13.5px;
+  line-height: 1.8;
+  color: #33415c;
+  margin-bottom: 14px;
+}
+
+.doc-page .sign {
+  margin-top: 44px;
+  display: flex;
+  justify-content: space-between;
+  gap: 40px;
+  font-size: 13px;
+  color: #33415c;
+}
+
+.doc-page .sign .line {
+  display: inline-block;
+  width: 170px;
+  border-bottom: 1px solid #93a4c2;
+  margin-left: 8px;
+}
+
+.doc-page .stamp {
+  margin-top: 34px;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  border: 2px solid rgba(37, 99, 235, 0.4);
+  color: rgba(37, 99, 235, 0.55);
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.4;
+  transform: rotate(-8deg);
+}
+
+.action-panel {
+  position: sticky;
+  top: 24px;
+}
+
+.meta-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 13.5px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.meta-row:last-of-type {
+  border-bottom: 0;
+}
+
+.meta-row .k {
+  color: var(--muted);
+}
+
+.meta-row .v {
+  font-weight: 600;
+  text-align: right;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.actions .btn {
+  height: 46px;
+  min-width: 0;
+  padding: 0 12px;
+  white-space: normal;
+  font-size: 13.5px;
+}
+
+.actions .btn--primary {
+  grid-column: 1 / -1;
+}
+
+.note {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-top: 12px;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.note svg {
+  flex: none;
+  margin-top: 1px;
+  color: #7dd3fc;
+}
+
+@media (max-width: 1200px) {
+  .doc-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .action-panel {
+    position: static;
+  }
+}
+
+@media (max-width: 1024px) {
+  .doc-page {
+    padding: 32px 26px;
+  }
+}
+
+@media (max-width: 640px) {
+  .actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+.doc-preview {
+  width: 100%;
+  height: 640px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: #fff;
+}
+
+.doc-preview-img {
+  display: block;
+  max-width: 100%;
+  margin: 0 auto;
+  border-radius: 14px;
+}
+
+.doc-placeholder {
+  padding: 48px 24px;
+  text-align: center;
+  color: var(--muted);
+  border: 1px dashed var(--border-2);
+  border-radius: 14px;
+}
+
+.tool:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.actions .btn--wide {
+  grid-column: 1 / -1;
+}
+
+.review-comment {
+  margin-top: 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 13.5px;
+  color: #cdd9ee;
+  white-space: pre-wrap;
+}
+
+.doc-success {
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(34, 197, 94, 0.4);
+  background: rgba(34, 197, 94, 0.12);
+  color: #86efac;
+  font-size: 13.5px;
+}
+
+.dropzone--compact {
+  padding: 22px 16px;
+}
+
+.dropzone--compact .dropzone__icon {
+  width: 44px;
+  height: 44px;
+  margin-bottom: 12px;
+}

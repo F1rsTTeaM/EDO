@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { login, register } from './api';
+import { login, register, reviewDocument } from './api';
 
 function mockResponse(status, data) {
   return {
@@ -72,6 +72,26 @@ describe('api', () => {
 
     await expect(login({ username: 'alice', password: 'secret123' })).rejects.toThrow(
       'Не удалось подключиться к серверу. Проверьте, что бэкенд запущен.'
+    );
+  });
+
+  it('отправляет решение по документу', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(mockResponse(200, { status: 'APPROVED' }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    const result = await reviewDocument('abc', 5, 'APPROVE');
+
+    expect(result).toEqual({ status: 'APPROVED' });
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/api/documents/5/review',
+      expect.objectContaining({
+        method: 'PATCH',
+        headers: {
+          Authorization: 'Bearer abc',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ action: 'APPROVE' }),
+      })
     );
   });
 });

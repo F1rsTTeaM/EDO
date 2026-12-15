@@ -2,17 +2,26 @@ package com.edo.controller;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.edo.dto.DocumentResponse;
 import com.edo.dto.ReviewRequest;
+import com.edo.model.Document;
 import com.edo.service.DocumentService;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.List;
 
 @RestController
@@ -60,5 +69,44 @@ public class DocumentController {
     @GetMapping("/incoming")
     public ResponseEntity<List<DocumentResponse>> incoming(Authentication authentication) {
         return ResponseEntity.ok(documentService.getIncomingDocuments(authentication.getName()));
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<DocumentResponse> getById(
+            @PathVariable Long id,
+            Authentication authentication) {
+        return ResponseEntity.ok(documentService.getDocument(id, authentication.getName()));
+    }
+
+    @GetMapping("/{id}/download")
+    public ResponseEntity<byte[]> download(
+            @PathVariable Long id,
+            Authentication authentication) throws IOException {
+        Document doc = documentService.getDocumentForDownload(id, authentication.getName());
+        if (doc.getFilePath() == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "У документа нет файла");
+        }
+        Path path = Paths.get(doc.getFilePath());
+        if (!Files.exists(path)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Файл не найден");
+        }
+
+        byte[] content = Files.readAllBytes(path);
+        String fileName = doc.getFileName() == null ? "document" : doc.getFileName();
+        MediaType mediaType = MediaType.APPLICATION_OCTET_STREAM;
+        if (doc.getContentType() != null && !doc.getContentType().isBlank()) {
+            try {
+                mediaType = MediaType.parseMediaType(doc.getContentType());
+            } catch (IllegalArgumentException ignored) {
+                // отдаём как есть
+            }
+        }
+        ContentDisposition disposition = ContentDisposition.attachment()
+                .filename(fileName, StandardCharsets.UTF_8)
+                .build();
+        return ResponseEntity.ok()
+                .contentType(mediaType)
+                .header(HttpHeaders.CONTENT_DISPOSITION, disposition.toString())
+                .body(content);
     }
 }

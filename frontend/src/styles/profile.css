@@ -58,3 +58,11 @@
     grid-template-columns: 1fr;
   }
 }
+
+.doc-name a {
+  color: inherit;
+}
+
+.doc-name a:hover {
+  color: #7dd3fc;
+}
