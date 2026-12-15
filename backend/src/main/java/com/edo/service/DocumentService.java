@@ -124,9 +124,32 @@ public class DocumentService {
                 .stream().map(this::toResponse).toList();
     }
 
+    @Transactional(readOnly = true)
+    public DocumentResponse getDocument(Long id, String username) {
+        Document doc = findById(id);
+        checkAccess(doc, username);
+        return toResponse(doc);
+    }
+
+    @Transactional(readOnly = true)
+    public Document getDocumentForDownload(Long id, String username) {
+        Document doc = findById(id);
+        checkAccess(doc, username);
+        return doc;
+    }
+
     public Document findById(Long id) {
         return documentRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Документ не найден"));
+    }
+
+    private void checkAccess(Document doc, String username) {
+        User user = findUser(username);
+        boolean isSender = doc.getSender().getId().equals(user.getId());
+        boolean isRecipient = doc.getRecipient().getId().equals(user.getId());
+        if (!isSender && !isRecipient) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Нет доступа к документу");
+        }
     }
 
     private User findUser(String username) {

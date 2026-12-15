@@ -30,7 +30,7 @@ function formatDate(date) {
   return new Date(date).toLocaleDateString('ru-RU');
 }
 
-export default function ProfilePage({ user, onLogout }) {
+export default function ProfilePage({ user, onLogout, onNavigate, onOpenDocument = () => {} }) {
   const { token } = user;
   const [outgoing, setOutgoing] = useState([]);
   const [incoming, setIncoming] = useState([]);
@@ -64,28 +64,32 @@ export default function ProfilePage({ user, onLogout }) {
     };
   }, [token]);
 
-  const pending = outgoing.filter((doc) => doc.status === 'PENDING').length;
-  const rejected = outgoing.filter((doc) => doc.status === 'REJECTED').length;
-  const recent = outgoing.slice(0, 5);
   const roleText = ROLE_TEXT[user.role] || user.role;
+  const isRecipient = user.role === 'ROLE_RECIPIENT';
+  const documents = isRecipient ? incoming : outgoing;
+  const pending = documents.filter((doc) => doc.status === 'PENDING').length;
+  const rejected = documents.filter((doc) => doc.status === 'REJECTED').length;
+  const recent = documents.slice(0, 5);
 
   return (
-    <AppLayout user={user} incomingCount={incoming.length}>
+    <AppLayout user={user} incomingCount={incoming.length} onNavigate={onNavigate}>
       <div className="topbar">
         <div>
           <h1>Личный кабинет</h1>
-          <p className="sub">Добро пожаловать, {user.username}. Вот сводка по вашим документам.</p>
+          <p className="sub">
+            Добро пожаловать, {user.username}.{' '}
+            {isRecipient
+              ? 'Вот сводка по документам, отправленным вам.'
+              : 'Вот сводка по вашим документам.'}
+          </p>
         </div>
-        <div className="topbar__actions">
-          <button
-            className="btn btn--primary"
-            type="button"
-            disabled
-            title="Страница скоро появится"
-          >
-            Загрузить документ
-          </button>
-        </div>
+        {!isRecipient && (
+          <div className="topbar__actions">
+            <button className="btn btn--primary" type="button" onClick={() => onNavigate('upload')}>
+              Загрузить документ
+            </button>
+          </div>
+        )}
       </div>
 
       <div className="stack">
@@ -98,7 +102,7 @@ export default function ProfilePage({ user, onLogout }) {
         <div className="grid grid--3">
           <div className="stat">
             <div className="stat__label">Всего документов</div>
-            <div className="stat__value">{outgoing.length}</div>
+            <div className="stat__value">{documents.length}</div>
           </div>
           <div className="stat">
             <div className="stat__label">На согласовании</div>
@@ -129,7 +133,7 @@ export default function ProfilePage({ user, onLogout }) {
                 <thead>
                   <tr>
                     <th>Документ</th>
-                    <th>Получатель</th>
+                    <th>{isRecipient ? 'Отправитель' : 'Получатель'}</th>
                     <th>Дата</th>
                     <th>Статус</th>
                   </tr>
@@ -137,8 +141,18 @@ export default function ProfilePage({ user, onLogout }) {
                 <tbody>
                   {recent.map((doc) => (
                     <tr key={doc.id}>
-                      <td className="doc-name">{doc.fileName || doc.title}</td>
-                      <td>{doc.recipientUsername}</td>
+                      <td className="doc-name">
+                        <a
+                          href={`#document-${doc.id}`}
+                          onClick={(event) => {
+                            event.preventDefault();
+                            onOpenDocument(doc.id);
+                          }}
+                        >
+                          {doc.fileName || doc.title}
+                        </a>
+                      </td>
+                      <td>{isRecipient ? doc.senderUsername : doc.recipientUsername}</td>
                       <td>{formatDate(doc.createdAt)}</td>
                       <td>
                         <span className={STATUS_CLASS[doc.status] || 'tag'}>

@@ -410,3 +410,8 @@
     font-size: 22px;
   }
 }
+
+.hint {
+  font-size: 13px;
+  color: var(--muted);
+}

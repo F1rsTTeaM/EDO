@@ -11,7 +11,7 @@ async function parse(response) {
   try {
     data = await response.json();
   } catch {
-    // Тело ответа не JSON считаем, что данных нет
+    // считаем что данных нет
   }
 
   if (response.ok) {
@@ -77,5 +77,53 @@ export function getOutgoing(token) {
 export function getIncoming(token) {
   return request('/documents/incoming', {
     headers: { Authorization: 'Bearer ' + token },
+  });
+}
+
+export function createDocument(token, formData) {
+  return request('/documents', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + token },
+    body: formData,
+  });
+}
+
+export function getDocument(token, id) {
+  return request(`/documents/${id}`, {
+    headers: { Authorization: 'Bearer ' + token },
+  });
+}
+
+export async function downloadDocument(token, id) {
+  let response;
+  try {
+    response = await fetch(`${API_URL}/documents/${id}/download`, {
+      headers: { Authorization: 'Bearer ' + token },
+    });
+  } catch {
+    throw createError('Не удалось подключиться к серверу. Проверьте, что бэкенд запущен.');
+  }
+  if (!response.ok) {
+    return parse(response);
+  }
+  return response.blob();
+}
+
+export function reviewDocument(token, id, action, comment) {
+  return request(`/documents/${id}/review`, {
+    method: 'PATCH',
+    headers: {
+      Authorization: 'Bearer ' + token,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ action, comment }),
+  });
+}
+
+export function updateDocument(token, id, formData) {
+  return request(`/documents/${id}`, {
+    method: 'PUT',
+    headers: { Authorization: 'Bearer ' + token },
+    body: formData,
   });
 }

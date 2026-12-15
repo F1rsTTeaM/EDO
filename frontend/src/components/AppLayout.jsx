@@ -4,8 +4,15 @@ function initials(name) {
   return (name || '??').slice(0, 2).toUpperCase();
 }
 
-export default function AppLayout({ user, incomingCount, children }) {
+export default function AppLayout({
+  user,
+  incomingCount = 0,
+  active = 'profile',
+  onNavigate = () => {},
+  children,
+}) {
   const roleText = user.role === 'ROLE_RECIPIENT' ? 'Согласующий' : 'Отправитель';
+  const isRecipient = user.role === 'ROLE_RECIPIENT';
 
   return (
     <div className="app">
@@ -15,7 +22,14 @@ export default function AppLayout({ user, incomingCount, children }) {
         <nav className="nav">
           <p className="nav__title">Рабочее пространство</p>
 
-          <a href="#profile" className="nav__link is-active">
+          <a
+            href="#profile"
+            className={active === 'profile' ? 'nav__link is-active' : 'nav__link'}
+            onClick={(event) => {
+              event.preventDefault();
+              onNavigate('profile');
+            }}
+          >
             <svg
               width="18"
               height="18"
@@ -32,51 +46,59 @@ export default function AppLayout({ user, incomingCount, children }) {
             Профиль
           </a>
 
-          <a
-            href="#upload"
-            className="nav__link"
-            title="Страница скоро появится"
-            onClick={(event) => event.preventDefault()}
-          >
-            <svg
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
+          {!isRecipient && (
+            <a
+              href="#upload"
+              className={active === 'upload' ? 'nav__link is-active' : 'nav__link'}
+              onClick={(event) => {
+                event.preventDefault();
+                onNavigate('upload');
+              }}
             >
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-              <polyline points="17 8 12 3 7 8" />
-              <line x1="12" y1="3" x2="12" y2="15" />
-            </svg>
-            Загрузить документ
-          </a>
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+              Загрузить документ
+            </a>
+          )}
 
-          <a
-            href="#inbox"
-            className="nav__link"
-            title="Страница скоро появится"
-            onClick={(event) => event.preventDefault()}
-          >
-            <svg
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
+          {isRecipient && (
+            <a
+              href="#inbox"
+              className={active === 'inbox' ? 'nav__link is-active' : 'nav__link'}
+              onClick={(event) => {
+                event.preventDefault();
+                onNavigate('inbox');
+              }}
             >
-              <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" />
-              <path d="M14 3v6h6" />
-            </svg>
-            Входящие
-            {incomingCount > 0 && <span className="badge">{incomingCount}</span>}
-          </a>
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" />
+                <path d="M14 3v6h6" />
+              </svg>
+              Входящие
+              {incomingCount > 0 && <span className="badge">{incomingCount}</span>}
+            </a>
+          )}
         </nav>
 
         <div className="sidebar__footer">
